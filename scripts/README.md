@@ -11,6 +11,7 @@ Full procedure: [`docs/RUNBOOK.md`](../docs/RUNBOOK.md).
 | `status` | `rig_status.swift` + `ioreg` | Devices, defaults, MIDI ports, S8/S88 USB path |
 | `tone` | `tone_aggregate.swift` | 1.5 s 440 Hz on outs 1–2 (default **Aggregate Device Maschine**) |
 | `tone --device "BlackHole 2ch"` | same | Same tone on another device |
+| `tone --monitor --device "Traktor S8 + BlackHole"` | `tone_monitor.swift` | 2 s on outs **3–4** (S8 phones); hardware path check |
 | `midi` | `midi_note.swift` | Middle C → `Komplete Kontrol DAW - 1` (standalone KK often ignores this) |
 | `aggregates --create` | `intel_aggregates.swift` | **Aggregate Device Maschine** + **Aggregate Device s88 MK2** |
 | `aggregates --destroy` | same `--destroy` | Those two only |

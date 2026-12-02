@@ -22,6 +22,8 @@ Proven on `ix` (MacBook Pro 16-inch M5 Max, macOS Tahoe 26.5.1):
 
 If (1) fails, the aggregate / S8 listen path is broken. If (2) fails, Traktor is not on the 16ch aggregate or Output Master dropped. If (3) fails, KK/Maschine is still on the aggregate **Master 1–2** (whole mixer, no faders) or still writing **BlackHole 2ch** while Traktor is listening to 16ch.
 
+**Phones path (2026-11):** Core Audio can reach S8 outs 3–4 while Traktor’s cue bus is silent. `python3 scripts/rig.py tone --monitor --device "Traktor S8 + BlackHole"` — beep in S8 PHONES means hardware is fine; fix Traktor routing below. **Traktor Kontrol S8** (no aggregate) with Monitor 3/4 is the rollback when the aggregate graph is wrong.
+
 ---
 
 ## 1. Hardware that must be true
@@ -123,7 +125,7 @@ Do **not** rewrite `Traktor Settings.tsi` while Traktor is running.
 | Pref page | Setting |
 |-----------|---------|
 | Audio Setup | Device **Aggregate Device Maschine (CoreAudio)**. 48 kHz. Buffer 512 worked. |
-| Output Routing | Mixing Mode **Internal**. Master **1 / 2**. Monitor **3 / 4**. Record **not connected** (connecting Record to 5/6 while D is up = feedback). |
+| Output Routing | Mixing Mode **Internal**. Master **1 / 2**. Monitor **3 / 4** — must be **Monitor Left/Right** (S8), not BlackHole outs. **Record: not connected** for normal DJ / cue (see §4.1). Record **7/8** only while Maschine tap (§11 Step B). |
 | Input Routing | Deck D **11 / 12** (`Aggregate Device Maschine In 10` / `In 11` are 0-based names for BH 1–2). A/B/C disconnected. |
 | Deck D header | **Live Input** (not Stem). |
 
@@ -134,6 +136,37 @@ TSI rollback (Traktor quit first), copy over Settings:
 `~/Documents/Native Instruments/Traktor 4.5.1/Backup/Settings/settings_2026y08m21d_00h45m39s_pre_blackhole.tsi`
 
 Microphone privacy: Traktor (and KK) need **Microphone** access or Live In stays silent.
+
+### 4.1 Headphones / cue on `Traktor S8 + BlackHole` (16ch)
+
+Proven 2026-11: **S8-only** audio works; **16ch aggregate** can leave cue dead while Core Audio still beeps on outs 3–4. Traktor’s monitor bus on the 20-output device — usually **Output Record wired to BlackHole** while you are not sampling.
+
+**Two Traktor modes (toggle in Output Routing, Traktor quit not required):**
+
+| Mode | Record L/R | When |
+|------|------------|------|
+| **DJ / cue** | **Not connected** | Default. Channel D via **Input 11/12**. Cue + phones on S8 3/4. |
+| **Maschine tap (11a)** | **7 / 8** (`Out 6` / `Out 7`) | Only while capturing. **D fader down.** Disconnect Record when done. |
+
+**Switching from `Traktor Kontrol S8` back to the aggregate:**
+
+1. **Quit Traktor** (full quit — prefs apply on relaunch).
+2. Audio Setup → **`Traktor S8 + BlackHole`**, 48 kHz, buffer 512.
+3. Output Routing → Internal → Master **1/2**, Monitor **3/4** (labels say **Monitor Left/Right**, not `Traktor S8 + BlackHole Out …` for master/monitor).
+4. **Record not connected** until you need Maschine sampling.
+5. Input D → **11 / 12** if using Maschine/KK on BlackHole.
+6. Relaunch → **Layout Mixer** → play deck with CUE MIX toward master; confirm phones, then cue.
+
+**Validate before the set:**
+
+```bash
+python3 scripts/rig.py tone --device "Traktor S8 + BlackHole"      # S8 master
+python3 scripts/rig.py tone --monitor --device "Traktor S8 + BlackHole"  # S8 phones
+```
+
+Both beeps at the S8, **then** open Traktor. If phones beep but Traktor cue is still silent with Record disconnected, recreate: `python3 scripts/rig.py leftover-16ch --destroy` then `--create` (Traktor quit).
+
+**Never:** KK or Maschine on the aggregate device with **Out 1 = Master / Out 2 = Monitor** — that bypasses Traktor faders and can break listen paths (see PROGRESS 2026-08-21).
 
 ---
 

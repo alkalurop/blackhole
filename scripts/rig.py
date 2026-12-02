@@ -8,6 +8,7 @@ Usage (from repo root):
   python3 scripts/rig.py status
   python3 scripts/rig.py tone
   python3 scripts/rig.py tone --device "BlackHole 2ch"
+  python3 scripts/rig.py tone --monitor --device "Traktor S8 + BlackHole"
   python3 scripts/rig.py midi
   python3 scripts/rig.py midi --dest "Komplete Kontrol DAW - 1"
   python3 scripts/rig.py aggregates --create
@@ -92,8 +93,9 @@ def cmd_status(_: argparse.Namespace) -> int:
 
 
 def cmd_tone(args: argparse.Namespace) -> int:
+    script = "tone_monitor.swift" if args.monitor else "tone_aggregate.swift"
     extra = [args.device] if args.device else None
-    return run_swift("tone_aggregate.swift", extra)
+    return run_swift(script, extra)
 
 
 def cmd_midi(args: argparse.Namespace) -> int:
@@ -131,8 +133,16 @@ def main() -> int:
 
     sub.add_parser("status", help="List audio devices, MIDI ports, USB NI path")
 
-    p_tone = sub.add_parser("tone", help="440 Hz on outs 1–2 (default: Aggregate Device Maschine)")
+    p_tone = sub.add_parser(
+        "tone",
+        help="440 Hz test tone (master outs 1–2, or --monitor for S8 phones 3–4)",
+    )
     p_tone.add_argument("--device", help='Core Audio device name, e.g. "BlackHole 2ch"')
+    p_tone.add_argument(
+        "--monitor",
+        action="store_true",
+        help="Play on outs 3–4 (monitor/phones) via tone_monitor.swift",
+    )
 
     p_midi = sub.add_parser("midi", help="Middle C to a CoreMIDI destination")
     p_midi.add_argument(
